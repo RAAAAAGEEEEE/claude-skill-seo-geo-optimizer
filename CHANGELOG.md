@@ -3,6 +3,20 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Les versions 1.x sont reconstituées depuis l'historique git.
 
+## [2.11.1] - 2026-12-14
+
+### Corrigé
+- `validate_schema.py` : `AggregateOffer` n'est plus contrôlé comme un `Offer` (qui exige `price` ou
+  `priceSpecification`). Il a ses propres propriétés requises, `lowPrice` et `priceCurrency`, d'après la page
+  Google des extraits de produit lue le 2026-12-14 (`highPrice` et `offerCount` y sont recommandés). Un
+  `AggregateOffer` sans `lowPrice` reste une erreur.
+- `audit_rules.py`, `htmlsignals.py` : une redirection 302 ou 307 dont la réponse porte `Vary: Accept-Language`
+  (racine qui envoie chaque visiteur vers sa langue) n'est plus classée P1 « redirection temporaire » mais notée
+  `redirect-language` : la cible dépend du navigateur, Google conseille alors un hreflang `x-default`, pas une
+  301. Toute autre redirection 302, 303 ou 307 reste P1. Le Vary de chaque saut est enregistré
+  (`PageSignals.redirect_vary`).
+- 9 tests ajoutés (cas acceptés et refusés).
+
 ## [2.11.0] - 2026-11-11
 
 ### Ajouté

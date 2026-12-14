@@ -229,6 +229,11 @@ def finding_id(code: str, scope: str = "") -> str:
     return hashlib.sha1(f"{code}|{scope}".encode("utf-8")).hexdigest()[:12]
 
 
+def varies_on_language(vary: str) -> bool:
+    """True when a Vary header lists Accept-Language (language negotiation)."""
+    return any(tok.strip().lower() == "accept-language" for tok in (vary or "").split(","))
+
+
 def page_checks(signals, schema_results: list[dict]) -> list[dict]:
     """Per-page checks. Each item: {code, kind: issue|note, message}.
 
@@ -248,10 +253,21 @@ def page_checks(signals, schema_results: list[dict]) -> list[dict]:
                         "jamais 5xx ; des 5xx repetes ralentissent le crawl)")
     elif s.http_status and s.http_status != 200:
         add("http-not-200", f"HTTP {s.http_status} (normal seulement si l'URL ne doit pas exister)")
-    for code, target in s.redirects:
-        if code in (302, 303, 307):
-            add("redirect-temporary",
-                f"redirection temporaire {code} vers {target} : utiliser 301/308 si le deplacement est definitif")
+    vary = getattr(s, "redirect_vary", None) or []
+    for i, (code, target) in enumerate(s.redirects):
+        if code not in (302, 303, 307):
+            continue
+        if code in (302, 307) and varies_on_language(vary[i] if i < len(vary) else ""):
+            # Language negotiation (root sending each visitor to /fr or /en):
+            # temporary by design, the target depends on the browser. Google's
+            # advice for an auto-redirecting home page is an x-default
+            # hreflang, not a 301 (specialty/international/localized-versions).
+            add("redirect-language",
+                f"redirection {code} vers {target} selon la langue du navigateur (Vary: Accept-Language) : "
+                "temporaire par nature, verifier seulement le hreflang x-default", "note")
+            continue
+        add("redirect-temporary",
+            f"redirection temporaire {code} vers {target} : utiliser 301/308 si le deplacement est definitif")
     if s.noindex:
         add("noindex", "noindex (meta robots ou X-Robots-Tag) : page exclue de Google, donc des AI Overviews/AI Mode")
     if s.nosnippet:

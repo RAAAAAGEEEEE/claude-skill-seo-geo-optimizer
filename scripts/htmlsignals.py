@@ -185,6 +185,8 @@ class PageSignals:
     final_url: str | None = None
     http_status: int | None = None
     redirects: list[tuple[int, str]] = field(default_factory=list)  # (status, target)
+    # Vary header of each redirect response, same order as `redirects` ("" if absent).
+    redirect_vary: list[str] = field(default_factory=list)
     x_robots_tag: str | None = None
     html_lang: str | None = None
     title: str | None = None
@@ -222,9 +224,11 @@ class _RecordingRedirects(urllib.request.HTTPRedirectHandler):
     def __init__(self) -> None:
         super().__init__()
         self.chain: list[tuple[int, str]] = []
+        self.vary: list[str] = []
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: N802 (stdlib signature)
         self.chain.append((code, newurl))
+        self.vary.append((headers.get("Vary") or "") if headers is not None else "")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -262,6 +266,7 @@ def fetch_signals(url: str, timeout: float = 20.0, user_agent: str = USER_AGENT)
             signals.x_robots_tag = resp.headers.get("X-Robots-Tag")
             signals.content_type = resp.headers.get("Content-Type")
             signals.redirects = redirects.chain
+            signals.redirect_vary = redirects.vary
             if not signals.is_html:
                 return signals  # PDF, image, feed...: nothing to parse
             html = resp.read(MAX_HTML_BYTES).decode("utf-8", errors="replace")
@@ -269,6 +274,7 @@ def fetch_signals(url: str, timeout: float = 20.0, user_agent: str = USER_AGENT)
         signals.http_status = e.code
         signals.error = f"HTTP {e.code}"
         signals.redirects = redirects.chain
+        signals.redirect_vary = redirects.vary
         return signals
     except Exception as e:  # DNS, TLS, timeout
         signals.error = str(e)

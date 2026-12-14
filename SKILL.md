@@ -21,13 +21,13 @@ license: MIT
 compatibility: Python 3.10+ (bibliothèque standard). bash et curl pour deux scripts. Accès réseau sortant vers le site audité. Conçu pour Claude Code ; les scripts s'exécutent aussi seuls.
 metadata:
   author: Anto1nx
-  version: "2.11.0"
+  version: "2.11.1"
   repository: https://github.com/RAAAAAGEEEEE/claude-skill-seo-geo-optimizer
 ---
 
 # SEO / GEO Optimizer
 
-Version 2.11.0 (guide des liens internes Semrush du 2026-09-10, lu le 2026-11-11 : navigation visible sans JavaScript), 2.10.0 (retours de terrain du 2026-11-10 : `references/retours-terrain-2026-11.md`), connaissances revues le **2026-11-08** (praticiens Paul Vengeons et Laurent Bourrelly, domaines à mot-clé exact et réseaux de sites, délais cités par Google), puis le **2026-11-05** (confiance et hygiène : HTTPS, en-têtes, security.txt, sameAs, lastmod qui suit le vrai changement, d'après deux rapports RoastMyUrl), puis le **2026-11-04** (robots malveillants et faux
+Version 2.11.1 (deux fausses alertes corrigées : AggregateOffer validé avec lowPrice et priceCurrency, redirection selon la langue du navigateur notée sans P1), 2.11.0 (guide des liens internes Semrush du 2026-09-10, lu le 2026-11-11 : navigation visible sans JavaScript), 2.10.0 (retours de terrain du 2026-11-10 : `references/retours-terrain-2026-11.md`), connaissances revues le **2026-11-08** (praticiens Paul Vengeons et Laurent Bourrelly, domaines à mot-clé exact et réseaux de sites, délais cités par Google), puis le **2026-11-05** (confiance et hygiène : HTTPS, en-têtes, security.txt, sameAs, lastmod qui suit le vrai changement, d'après deux rapports RoastMyUrl), puis le **2026-11-04** (robots malveillants et faux
 trafic, contenu utile de Google mis à jour le 2026-10-05), puis le **2026-10-29**
 (Vercel, agents, Google, signaux d'usage), découverte des URL et Search Console le **2026-09-30**
 (historique :

@@ -43,6 +43,9 @@ REQUIRED: dict[str, list[str]] = {
     "Organization": [],  # Google: no required property
     "Product": ["name", "offers|review|aggregateRating"],
     "Offer": ["price|priceSpecification"],
+    # Product snippet doc (checked 2026-12-14): AggregateOffer has its own
+    # required pair, lowPrice + priceCurrency (highPrice, offerCount recommended).
+    "AggregateOffer": ["lowPrice", "priceCurrency"],
     "AggregateRating": ["ratingValue", "ratingCount|reviewCount"],
     "Review": ["author", "reviewRating"],
     "Recipe": ["name", "image"],
@@ -78,7 +81,6 @@ PARENT: dict[str, str] = {
     )},
     **{t: "SoftwareApplication" for t in ("MobileApplication", "WebApplication", "VideoGame")},
     "ProductGroup": "Product",
-    "AggregateOffer": "Offer",
 }
 
 # Valid schema.org, but no Google Search rich result any more (or a narrower

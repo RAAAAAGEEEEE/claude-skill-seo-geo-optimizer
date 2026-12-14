@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 
 import ai_bots  # noqa: E402
+import audit_rules  # noqa: E402
 import check_ai_access  # noqa: E402
 import generate_sitemap  # noqa: E402
 import htmlsignals  # noqa: E402
@@ -50,6 +51,70 @@ class SchemaValidation(unittest.TestCase):
     def test_list_item_position_required_only_in_breadcrumbs(self):
         crumbs = _validate('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","name":"a"}]}')
         self.assertFalse(crumbs["valid"])
+
+    _PRODUCT = '{"@context":"https://schema.org","@type":"Product","name":"x","offers":%s}'
+
+    def test_aggregate_offer_with_low_price_and_currency_is_valid(self):
+        # Same block as Google's product snippet example (shopping aggregator page).
+        r = _validate(self._PRODUCT % '{"@type":"AggregateOffer","offerCount":5,"lowPrice":119.99,'
+                                      '"highPrice":199.99,"priceCurrency":"USD"}')
+        self.assertTrue(r["valid"], r["error"])
+
+    def test_aggregate_offer_without_low_price_is_an_error(self):
+        r = _validate(self._PRODUCT % '{"@type":"AggregateOffer","highPrice":199.99,"priceCurrency":"USD"}')
+        self.assertFalse(r["valid"])
+        self.assertIn("AggregateOffer - propriété requise par Google manquante : lowPrice", r["error"])
+        self.assertNotIn("price ou priceSpecification", r["error"])
+
+    def test_aggregate_offer_without_currency_is_an_error(self):
+        r = _validate(self._PRODUCT % '{"@type":"AggregateOffer","lowPrice":119.99}')
+        self.assertFalse(r["valid"])
+        self.assertIn("priceCurrency", r["error"])
+
+    def test_plain_offer_still_needs_a_price(self):
+        r = _validate(self._PRODUCT % '{"@type":"Offer","lowPrice":119.99,"priceCurrency":"USD"}')
+        self.assertFalse(r["valid"])
+        self.assertIn("price ou priceSpecification", r["error"])
+
+
+class RedirectChecks(unittest.TestCase):
+    def _codes(self, redirects, vary):
+        s = htmlsignals.PageSignals(url="https://e.com/", final_url="https://e.com/fr", http_status=200,
+                                    content_type="application/pdf", redirects=redirects, redirect_vary=vary)
+        return {c["code"]: c["kind"] for c in audit_rules.page_checks(s, [])}
+
+    def test_language_negotiation_redirect_is_a_note_not_a_p1(self):
+        for code in (302, 307):
+            got = self._codes([(code, "https://e.com/fr")], ["RSC, Accept-Language"])
+            self.assertEqual(got.get("redirect-language"), "note", code)
+            self.assertNotIn("redirect-temporary", got, code)
+
+    def test_temporary_redirect_without_language_vary_stays_p1(self):
+        for vary in ([""], ["Accept-Encoding"], ["*"], []):
+            got = self._codes([(302, "https://e.com/fr")], vary)
+            self.assertEqual(got.get("redirect-temporary"), "issue", vary)
+            self.assertNotIn("redirect-language", got)
+        self.assertEqual(audit_rules.RULES["redirect-temporary"].priority, "P1")
+
+    def test_303_is_not_language_negotiation(self):
+        got = self._codes([(303, "https://e.com/fr")], ["Accept-Language"])
+        self.assertEqual(got.get("redirect-temporary"), "issue")
+
+    def test_each_hop_is_judged_with_its_own_vary(self):
+        got = self._codes([(302, "https://e.com/fr"), (307, "https://e.com/fr/")], ["Accept-Language", ""])
+        self.assertEqual(got.get("redirect-language"), "note")
+        self.assertEqual(got.get("redirect-temporary"), "issue")
+
+    def test_recorder_keeps_the_vary_header_of_each_hop(self):
+        import email.message
+        import urllib.request
+        rec = htmlsignals._RecordingRedirects()
+        headers = email.message.Message()
+        headers["Vary"] = "Accept-Language"
+        req = urllib.request.Request("https://e.com/")
+        rec.redirect_request(req, None, 302, "Found", headers, "https://e.com/fr")
+        self.assertEqual(rec.chain, [(302, "https://e.com/fr")])
+        self.assertEqual(rec.vary, ["Accept-Language"])
 
 
 class HtmlSignals(unittest.TestCase):

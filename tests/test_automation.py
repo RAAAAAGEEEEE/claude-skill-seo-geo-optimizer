@@ -198,7 +198,7 @@ class RulesCatalogue(unittest.TestCase):
         source = "".join((SCRIPTS / f).read_text(encoding="utf-8") for f in ("run_audit.py", "audit_rules.py"))
         used = set(re.findall(r'(?:findings\.add|add)\("([a-z0-9-]+)"', source))
         used |= set(re.findall(r'code = "([a-z0-9-]+)"', source))
-        used -= {"canonical-elsewhere", "data-nosnippet", "schema-warning"}  # notes, not findings
+        used -= {"canonical-elsewhere", "data-nosnippet", "schema-warning", "redirect-language"}  # notes, not findings
         self.assertTrue(used)
         self.assertEqual(sorted(used - set(audit_rules.RULES)), [])
 
