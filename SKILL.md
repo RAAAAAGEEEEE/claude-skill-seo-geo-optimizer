@@ -416,3 +416,9 @@ Voir [docs/INSTALLATION.md](docs/INSTALLATION.md).
 Méthodes de Laurent Bourrelly et de Stéphane Delgado, citées et étiquetées
 dans [french-practitioners.md](references/french-practitioners.md).
 Attributions : [docs/LEGAL_AND_ATTRIBUTION.md](docs/LEGAL_AND_ATTRIBUTION.md).
+
+## Trouvailles
+
+Puces datées ajoutées par `/root/scripts/trouvailles_skills.py` (source : comptes rendus des agents).
+
+- 2026-12-14 : des robots à agent Chrome récent chargent la page, le JavaScript et le moteur mais jamais le manifest, le service worker, le worklet audio ni le WebSocket ; exiger un de ces fichiers écarte 239 des 241 adresses de la rafale des 09 et 10/12/2026 sur jeu.motpop.com (/root/handoff/motpop_stats/releve.py). (source : motpop.md)
