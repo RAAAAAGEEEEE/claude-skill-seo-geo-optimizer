@@ -422,3 +422,4 @@ Attributions : [docs/LEGAL_AND_ATTRIBUTION.md](docs/LEGAL_AND_ATTRIBUTION.md).
 Puces datées ajoutées par `/root/scripts/trouvailles_skills.py` (source : comptes rendus des agents).
 
 - 2026-12-14 : des robots à agent Chrome récent chargent la page, le JavaScript et le moteur mais jamais le manifest, le service worker, le worklet audio ni le WebSocket ; exiger un de ces fichiers écarte 239 des 241 adresses de la rafale des 09 et 10/12/2026 sur jeu.motpop.com (/root/handoff/motpop_stats/releve.py). (source : motpop.md)
+- 2026-12-22 : des robots (adresses Google Cloud 34.96.x et 35.2xx, navigateur déclaré Chrome ou Safari) lisent les adresses écrites dans un script du site (ici /steam.json?src=c-) et gonflent les « clics » et « visiteurs » : le referer valait le script lui-même (steam.js), 8 lectures sur 8 le 20 et 21/12/2026 (journal nginx de motpop.com) ; écarter les lectures dont le referer est un fichier de script. (source : motpop.md)
